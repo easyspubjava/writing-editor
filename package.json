@@ -1,0 +1,8 @@
+{
+  "name": "writing-editor",
+  "version": "1.0.0",
+  "description": "일기장과 소설을 쓸 수 있는 에디터",
+  "scripts": {
+    "start": "python3 -m http.server 3000 & sleep 1 && open http://localhost:3000 && wait"
+  }
+}

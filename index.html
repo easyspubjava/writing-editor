@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>글쓰기 에디터</title>
+  <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 상단 바 -->
+  <header class="top-bar">
+    <div class="app-title">글쓰기 에디터</div>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="검색...">
+    </div>
+  </header>
+
+  <div class="main-container">
+    <!-- 사이드바: 노트북 폴더 트리 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">노트북</span>
+        <button id="new-folder" class="btn-icon" title="새 노트북">+</button>
+      </div>
+      <ul id="folder-list" class="folder-list"></ul>
+    </aside>
+
+    <!-- 글 목록 패널 -->
+    <section class="entry-panel">
+      <div class="entry-panel-header">
+        <span id="current-folder-name" class="entry-panel-title">노트북을 선택하세요</span>
+        <button id="new-entry" class="btn-icon" title="새 글" style="display:none;">+</button>
+      </div>
+      <ul id="entry-list" class="entry-list"></ul>
+    </section>
+
+    <!-- 에디터 영역 -->
+    <main class="editor-area">
+      <div class="editor-header">
+        <input type="text" id="entry-title" class="entry-title-input" placeholder="제목을 입력하세요..." disabled>
+        <button id="delete-entry" class="btn-delete" title="삭제" style="display:none;">🗑</button>
+      </div>
+      <div id="editor"></div>
+      <footer class="status-bar">
+        <span id="char-count">0자</span>
+        <span id="save-status"></span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 컨텍스트 메뉴 -->
+  <div id="context-menu" class="context-menu" style="display:none;">
+    <button data-action="rename">이름 변경</button>
+    <button data-action="delete">삭제</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

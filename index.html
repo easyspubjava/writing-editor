@@ -8,13 +8,47 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- 잠금 화면 -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <h2 id="lock-title">비밀번호를 입력하세요</h2>
+      <input type="password" id="lock-password" class="lock-input" placeholder="비밀번호" autofocus>
+      <input type="password" id="lock-password-confirm" class="lock-input" placeholder="비밀번호 확인" style="display:none;">
+      <button id="lock-submit" class="lock-btn">확인</button>
+      <p id="lock-error" class="lock-error"></p>
+    </div>
+  </div>
+
   <!-- 상단 바 -->
   <header class="top-bar">
     <div class="app-title">글쓰기 에디터</div>
-    <div class="search-box">
-      <input type="text" id="search-input" placeholder="검색...">
+    <div class="top-bar-right">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="검색...">
+      </div>
+      <button id="settings-btn" class="top-bar-icon" title="설정">⚙️</button>
     </div>
   </header>
+
+  <!-- 설정 모달 -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>설정</h3>
+        <button id="settings-close" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h4>비밀번호 변경</h4>
+        <input type="password" id="settings-current-pw" class="lock-input" placeholder="현재 비밀번호">
+        <input type="password" id="settings-new-pw" class="lock-input" placeholder="새 비밀번호 (4자리 이상)">
+        <input type="password" id="settings-new-pw-confirm" class="lock-input" placeholder="새 비밀번호 확인">
+        <button id="settings-change-pw" class="lock-btn">비밀번호 변경</button>
+        <p id="settings-error" class="lock-error"></p>
+        <p id="settings-success" class="settings-success"></p>
+      </div>
+    </div>
+  </div>
 
   <div class="main-container">
     <!-- 사이드바: 노트북 폴더 트리 -->

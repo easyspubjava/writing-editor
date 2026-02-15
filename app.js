@@ -8,6 +8,85 @@ let contextTarget = null; // 우클릭 대상 { type: 'folder'|'entry', id }
 // --- localStorage 키 ---
 const FOLDERS_KEY = 'writing-editor-folders';
 const ENTRIES_KEY = 'writing-editor-entries-v2';
+const PASSWORD_KEY = 'writing-editor-password';
+
+// ==========================================
+// 비밀번호 잠금
+// ==========================================
+async function hashPassword(pw) {
+  const encoded = new TextEncoder().encode(pw);
+  const buffer = await crypto.subtle.digest('SHA-256', encoded);
+  return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function initLockScreen() {
+  const lockScreen = document.getElementById('lock-screen');
+  const titleEl = document.getElementById('lock-title');
+  const pwInput = document.getElementById('lock-password');
+  const confirmInput = document.getElementById('lock-password-confirm');
+  const submitBtn = document.getElementById('lock-submit');
+  const errorEl = document.getElementById('lock-error');
+
+  const savedHash = localStorage.getItem(PASSWORD_KEY);
+  const isFirstTime = !savedHash;
+
+  if (isFirstTime) {
+    titleEl.textContent = '비밀번호를 설정하세요';
+    confirmInput.style.display = '';
+  }
+
+  async function handleSubmit() {
+    const pw = pwInput.value;
+    errorEl.textContent = '';
+
+    if (!pw) {
+      errorEl.textContent = '비밀번호를 입력하세요.';
+      return;
+    }
+
+    if (isFirstTime) {
+      const confirm = confirmInput.value;
+      if (pw !== confirm) {
+        errorEl.textContent = '비밀번호가 일치하지 않습니다.';
+        return;
+      }
+      if (pw.length < 4) {
+        errorEl.textContent = '4자리 이상 입력하세요.';
+        return;
+      }
+      const hash = await hashPassword(pw);
+      localStorage.setItem(PASSWORD_KEY, hash);
+      unlock();
+    } else {
+      const hash = await hashPassword(pw);
+      if (hash === savedHash) {
+        unlock();
+      } else {
+        errorEl.textContent = '비밀번호가 틀렸습니다.';
+        pwInput.value = '';
+        pwInput.focus();
+      }
+    }
+  }
+
+  function unlock() {
+    lockScreen.classList.add('hidden');
+    init();
+  }
+
+  submitBtn.addEventListener('click', handleSubmit);
+  pwInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      if (isFirstTime) confirmInput.focus();
+      else handleSubmit();
+    }
+  });
+  confirmInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleSubmit();
+  });
+
+  pwInput.focus();
+}
 
 // ==========================================
 // 데이터 관리: 폴더
@@ -453,6 +532,81 @@ function bindEvents() {
 
   // 클릭 시 컨텍스트 메뉴 닫기
   document.addEventListener('click', () => hideContextMenu());
+
+  // 설정 모달
+  bindSettingsModal();
+}
+
+// ==========================================
+// 설정 모달
+// ==========================================
+function bindSettingsModal() {
+  const modal = document.getElementById('settings-modal');
+  const openBtn = document.getElementById('settings-btn');
+  const closeBtn = document.getElementById('settings-close');
+  const changePwBtn = document.getElementById('settings-change-pw');
+  const errorEl = document.getElementById('settings-error');
+  const successEl = document.getElementById('settings-success');
+
+  function openModal() {
+    modal.classList.remove('hidden');
+    document.getElementById('settings-current-pw').value = '';
+    document.getElementById('settings-new-pw').value = '';
+    document.getElementById('settings-new-pw-confirm').value = '';
+    errorEl.textContent = '';
+    successEl.textContent = '';
+    document.getElementById('settings-current-pw').focus();
+  }
+
+  function closeModal() {
+    modal.classList.add('hidden');
+  }
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  changePwBtn.addEventListener('click', async () => {
+    const currentPw = document.getElementById('settings-current-pw').value;
+    const newPw = document.getElementById('settings-new-pw').value;
+    const newPwConfirm = document.getElementById('settings-new-pw-confirm').value;
+    errorEl.textContent = '';
+    successEl.textContent = '';
+
+    if (!currentPw) {
+      errorEl.textContent = '현재 비밀번호를 입력하세요.';
+      return;
+    }
+
+    const currentHash = await hashPassword(currentPw);
+    const savedHash = localStorage.getItem(PASSWORD_KEY);
+    if (currentHash !== savedHash) {
+      errorEl.textContent = '현재 비밀번호가 틀렸습니다.';
+      return;
+    }
+
+    if (!newPw) {
+      errorEl.textContent = '새 비밀번호를 입력하세요.';
+      return;
+    }
+    if (newPw.length < 4) {
+      errorEl.textContent = '새 비밀번호는 4자리 이상이어야 합니다.';
+      return;
+    }
+    if (newPw !== newPwConfirm) {
+      errorEl.textContent = '새 비밀번호가 일치하지 않습니다.';
+      return;
+    }
+
+    const newHash = await hashPassword(newPw);
+    localStorage.setItem(PASSWORD_KEY, newHash);
+    successEl.textContent = '비밀번호가 변경되었습니다.';
+    document.getElementById('settings-current-pw').value = '';
+    document.getElementById('settings-new-pw').value = '';
+    document.getElementById('settings-new-pw-confirm').value = '';
+  });
 }
 
 // ==========================================
@@ -470,4 +624,4 @@ function init() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', initLockScreen);
